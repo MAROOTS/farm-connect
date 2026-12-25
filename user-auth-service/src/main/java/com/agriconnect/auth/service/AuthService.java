@@ -23,6 +23,9 @@ public class AuthService {
     private final JwtUtil jwtUtil;
 
     public String register(RegisterRequest request){
+        if (request.getRole() == com.agriconnect.auth.entity.UserRole.ADMIN) {
+            throw new AgriConnectException("Administrator accounts cannot be self-registered", HttpStatus.FORBIDDEN);
+        }
         if(userRepository.existsByEmail(request.getEmail())){
             throw new AgriConnectException("Email already registered", HttpStatus.CONFLICT);
         }

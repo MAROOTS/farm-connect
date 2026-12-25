@@ -1,6 +1,9 @@
 server:
   port: 8082
 
+jwt:
+  secret: ${JWT_SECRET}
+
 spring:
   application:
     name: marketplace-service
@@ -31,15 +34,6 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-
-africastalking:
-  username: sandbox
-  api-key: ${AT_API_KEY:sandbox_fallback_key}
-  sender-id: AgriConnect
-
-otp:
-  expiry-minutes: 5
-  length: 6
 
 mpesa:
     consumer-key: ${MPESA_CONSUMER_KEY}

@@ -69,16 +69,7 @@ public class MarketplaceController {
         Order order = marketplaceService.placeOrder(request, buyerId, buyerEmail);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(
-                        "Order placed. Check your phone for the payment code.", order));
-    }
-
-    @PostMapping("/orders/verify-payment")
-    public ResponseEntity<ApiResponse<Order>> verifyPayment(
-            @Valid @RequestBody PaymentVerifyRequest request) {
-
-        Order order = marketplaceService.verifyPayment(request);
-        return ResponseEntity.ok(
-                ApiResponse.success("Payment verified. Order confirmed!", order));
+                        "Order created. Check your phone for the M-Pesa prompt.", order));
     }
 
     @GetMapping("/orders/my")

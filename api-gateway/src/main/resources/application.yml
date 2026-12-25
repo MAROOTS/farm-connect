@@ -32,6 +32,11 @@ spring:
           predicates:
               - Path=/api/marketplace/listings/featured
 
+        - id: mpesa-callback
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/marketplace/mpesa/callback
+
         - id: marketplace-service
           uri: http://localhost:8082
           predicates:

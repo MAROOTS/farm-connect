@@ -35,9 +35,11 @@ public class User {
     @Column(nullable = false)
     private UserRole role;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean verified = false;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean active = true;
 

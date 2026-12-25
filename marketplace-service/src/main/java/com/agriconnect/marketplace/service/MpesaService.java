@@ -8,6 +8,7 @@ import org.springframework.http.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.core.ParameterizedTypeReference;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -20,6 +21,9 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class MpesaService {
+
+    private static final ParameterizedTypeReference<Map<String, Object>> MAP_RESPONSE =
+            new ParameterizedTypeReference<>() {};
 
     private final RestTemplate restTemplate;
 
@@ -44,6 +48,9 @@ public class MpesaService {
     @Value("${mpesa.stk-push-url}")
     private String stkPushUrl;
 
+    @Value("${mpesa.stk-query-url}")
+    private String stkQueryUrl;
+
     public String getAccessToken() {
         String credentials = consumerKey + ":" + consumerSecret;
         String encoded = Base64.getEncoder().encodeToString(
@@ -55,8 +62,8 @@ public class MpesaService {
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
         try {
-            ResponseEntity<Map> response = restTemplate.exchange(
-                    authUrl, HttpMethod.GET, entity, Map.class);
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    authUrl, HttpMethod.GET, entity, MAP_RESPONSE);
 
             Map<String, Object> body = response.getBody();
             if (body != null && body.containsKey("access_token")) {
@@ -117,8 +124,8 @@ public class MpesaService {
                 new HttpEntity<>(body, headers);
 
         try {
-            ResponseEntity<Map> response = restTemplate.exchange(
-                    stkPushUrl, HttpMethod.POST, request, Map.class);
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    stkPushUrl, HttpMethod.POST, request, MAP_RESPONSE);
 
             Map<String, Object> responseBody = response.getBody();
             log.info("STK Push initiated for order {}: {}",
@@ -131,6 +138,25 @@ public class MpesaService {
             throw new AgriConnectException(
                     "Failed to initiate M-Pesa payment",
                     HttpStatus.SERVICE_UNAVAILABLE);
+        }
+    }
+
+    public Map<String, Object> querySTKPush(String checkoutRequestId) {
+        String timestamp = getTimestamp();
+        Map<String, Object> body = new HashMap<>();
+        body.put("BusinessShortCode", shortcode);
+        body.put("Password", generatePassword(timestamp));
+        body.put("Timestamp", timestamp);
+        body.put("CheckoutRequestID", checkoutRequestId);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth(getAccessToken());
+        try {
+            return restTemplate.exchange(stkQueryUrl, HttpMethod.POST,
+                    new HttpEntity<>(body, headers), MAP_RESPONSE).getBody();
+        } catch (Exception e) {
+            log.warn("M-Pesa status query failed for checkout {}: {}", checkoutRequestId, e.getMessage());
+            return null;
         }
     }
 

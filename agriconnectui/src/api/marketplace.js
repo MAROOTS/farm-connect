@@ -10,8 +10,6 @@ export const marketplaceApi = {
 
   placeOrder: (data) => api.post("/marketplace/orders", data),
 
-  verifyPayment: (data) => api.post("/marketplace/orders/verify-payment", data),
-
   getMyOrders: () => api.get("/marketplace/orders/my"),
   
   submitReview: (orderId, rating) =>
