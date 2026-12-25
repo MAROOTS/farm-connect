@@ -129,6 +129,11 @@ public class FarmService {
 
 
     public FarmTask createTask(TaskRequest request, String farmerId) {
+        Farm farm = farmRepository.findById(request.getFarmId())
+                .orElseThrow(() -> new AgriConnectException("Farm not found", HttpStatus.NOT_FOUND));
+        if (!farm.getFarmerId().equals(farmerId)) {
+            throw new AgriConnectException("Farm does not belong to you", HttpStatus.FORBIDDEN);
+        }
         FarmTask task = FarmTask.builder()
                 .farmId(request.getFarmId())
                 .farmerId(farmerId)

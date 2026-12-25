@@ -49,4 +49,7 @@ public class Order {
 
     @Column
     private String buyerEmail;
+
+    @Column(unique = true)
+    private String mpesaCheckoutRequestId;
 }

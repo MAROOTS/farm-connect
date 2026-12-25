@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/agriconnect.iml" filepath="$PROJECT_DIR$/.idea/agriconnect.iml" />
+      <module fileurl="file://$PROJECT_DIR$/agriconnect.iml" filepath="$PROJECT_DIR$/agriconnect.iml" />
     </modules>
   </component>
 </project>

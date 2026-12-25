@@ -42,6 +42,7 @@ public class Listing {
     private String category;
 
     @ElementCollection
+    @Builder.Default
     private List<String> imageUrls = new ArrayList<>();
     @Column(nullable = false)
     private String farmerId;

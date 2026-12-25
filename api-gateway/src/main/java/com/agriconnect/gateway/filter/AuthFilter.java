@@ -48,11 +48,17 @@ public class AuthFilter extends
             }
 
             Claims claims = jwtUtil.extractClaims(token);
+            String path = request.getURI().getPath();
+            String role = claims.get("role", String.class);
+            if ((path.startsWith("/api/admin/") || path.contains("/marketplace/admin/"))
+                    && !"ADMIN".equals(role)) {
+                return rejectUnauthorized(exchange, "Administrator role required");
+            }
 
             ServerHttpRequest mutatedRequest = request.mutate()
                     .header("X-User-Email", claims.getSubject())
                     .header("X-User-Id", claims.get("userId", String.class))
-                    .header("X-User-Role", claims.get("role", String.class))
+                    .header("X-User-Role", role)
                     .build();
 
             log.debug("Request authorized for user: {}", claims.getSubject());

@@ -409,10 +409,10 @@ function CreateListingModal({ onClose, onCreated }) {
 function OrderModal({ listing, onClose, onOrdered }) {
   const [step, setStep] = useState("details");
   const [form, setForm] = useState({ quantity: 1, buyerPhone: "" });
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [orderId, setOrderId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
+  const [paymentFailed, setPaymentFailed] = useState(false);
   const pollRef = useRef(null);
 
   const total = (listing.pricePerUnit * form.quantity).toLocaleString();
@@ -429,6 +429,10 @@ function OrderModal({ listing, onClose, onOrdered }) {
             setOrderConfirmed(true);
             clearInterval(pollRef.current);
             toast.success("Payment confirmed! Order placed.");
+          } else if (thisOrder?.status === "FAILED" || thisOrder?.status === "CANCELLED") {
+            setOrderConfirmed(false);
+            setPaymentFailed(true);
+            clearInterval(pollRef.current);
           }
         } catch {
           // silent — keep polling
@@ -461,40 +465,6 @@ function OrderModal({ listing, onClose, onOrdered }) {
     }
   }
 
-  async function handleVerifyPayment(e) {
-    e.preventDefault();
-    const code = otp.join("");
-    if (code.length < 6) return;
-    setLoading(true);
-    try {
-      await marketplaceApi.verifyPayment({ orderId, otp: code });
-      toast.success("Payment verified! Order confirmed.");
-      onOrdered();
-      onClose();
-    } catch (err) {
-      toast.error(err.response?.data?.message ?? "Invalid payment code");
-      setOtp(["", "", "", "", "", ""]);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleOtpChange(index, value) {
-    if (!/^\d*$/.test(value)) return;
-    const updated = [...otp];
-    updated[index] = value.slice(-1);
-    setOtp(updated);
-    if (value && index < 5) {
-      document.getElementById(`ootp-${index + 1}`)?.focus();
-    }
-  }
-
-  function handleOtpKeyDown(index, e) {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      document.getElementById(`ootp-${index - 1}`)?.focus();
-    }
-  }
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center
@@ -511,9 +481,7 @@ function OrderModal({ listing, onClose, onOrdered }) {
           <h2 className="text-base font-semibold text-gray-900">
             {step === "details"
               ? "Place order"
-              : step === "waiting"
-                ? "Payment pending"
-                : "Verify payment"}
+            : paymentFailed ? "Payment unsuccessful" : "Payment pending"}
           </h2>
           <button
             onClick={onClose}
@@ -667,6 +635,12 @@ function OrderModal({ listing, onClose, onOrdered }) {
                   View my orders
                 </button>
               </>
+            ) : paymentFailed ? (
+              <>
+                <p className="text-sm font-semibold text-red-700">Payment failed or timed out</p>
+                <p className="text-sm text-gray-500">No payment was confirmed. You can close this window and try again.</p>
+                <button onClick={onClose} className="text-sm text-forest-700">Close</button>
+              </>
             ) : (
               <>
                 <div
@@ -729,51 +703,6 @@ function OrderModal({ listing, onClose, onOrdered }) {
           </div>
         )}
 
-        {step === "otp" && (
-          <form
-            onSubmit={handleVerifyPayment}
-            className="p-5 flex flex-col gap-5"
-          >
-            <p className="text-sm text-gray-500">
-              Enter the 6-digit code sent to{" "}
-              <span className="font-medium text-gray-700">
-                {form.buyerPhone}
-              </span>
-            </p>
-            <div className="flex gap-2 justify-between">
-              {otp.map((digit, index) => (
-                <input
-                  key={index}
-                  id={`ootp-${index}`}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => handleOtpChange(index, e.target.value)}
-                  onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                  autoFocus={index === 0}
-                  className="w-11 h-12 text-center text-xl
-                                  font-semibold text-forest-900
-                                  border border-[#e5e7eb] rounded-[10px]
-                                  bg-[#f8f7f4] focus:outline-none
-                                  focus:ring-2 focus:ring-forest-200
-                                  focus:border-forest-400 focus:bg-white
-                                  transition-all"
-                />
-              ))}
-            </div>
-            <button
-              type="submit"
-              disabled={loading || otp.join("").length < 6}
-              className="w-full bg-forest-900 text-white text-sm
-                               font-medium py-2.5 rounded-[8px]
-                               hover:bg-forest-800 transition-colors
-                               disabled:opacity-50"
-            >
-              {loading ? "Verifying..." : "Confirm payment"}
-            </button>
-          </form>
-        )}
       </div>
     </div>
   );

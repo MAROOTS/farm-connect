@@ -25,7 +25,6 @@ public class MarketplaceService {
 
     private final ListingRepository listingRepository;
     private final OrderRepository orderRepository;
-    private final SmsOtpService smsOtpService;
     private final OrderEventPublisher orderEventPublisher;
     private final MpesaService mpesaService;
 
@@ -102,81 +101,41 @@ public class MarketplaceService {
 
         // Initiate M-Pesa STK Push instead of SMS OTP
         try {
-            mpesaService.initiateSTKPush(
+            var paymentResponse = mpesaService.initiateSTKPush(
                     request.getBuyerPhone(),
                     total.doubleValue(),
                     order.getId().toString()
             );
+            Object checkoutId = paymentResponse == null ? null : paymentResponse.get("CheckoutRequestID");
+            if (checkoutId instanceof String id && !id.isBlank()) {
+                order.setMpesaCheckoutRequestId(id);
+                order = orderRepository.save(order);
+            }
             log.info("M-Pesa STK Push initiated for order {}",
                     order.getId());
         } catch (Exception e) {
             log.error("M-Pesa STK Push failed: {}", e.getMessage());
-            // Don't fail the order — let user retry payment
+            order.setStatus(OrderStatus.FAILED);
+            order = orderRepository.save(order);
         }
 
-        // Publish Kafka event
-        orderEventPublisher.publish(OrderEvent.builder()
-                .orderId(order.getId().toString())
-                .listingId(listing.getId().toString())
-                .buyerId(buyerId)
-                .buyerPhone(request.getBuyerPhone())
-                .buyerEmail(buyerEmail)
-                .listingTitle(listing.getTitle())
-                .farmerName(listing.getFarmerName())
-                .farmerEmail(listing.getFarmerName())
-                .quantity(request.getQuantity())
-                .totalAmount(total)
-                .status("ORDER_PLACED")
-                .timestamp(LocalDateTime.now())
-                .build());
-
-        return order;
-    }
-
-    @Transactional
-    public Order verifyPayment(PaymentVerifyRequest request) {
-        Order order = orderRepository.findById(
-                        UUID.fromString(request.getOrderId()))
-                .orElseThrow(() -> new AgriConnectException(
-                        "Order not found", HttpStatus.NOT_FOUND));
-
-        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
-            throw new AgriConnectException(
-                    "Order is not awaiting payment", HttpStatus.BAD_REQUEST);
+        // Publish only after M-Pesa accepted the request and returned a checkout ID.
+        if (order.getStatus() == OrderStatus.PENDING_PAYMENT) {
+            orderEventPublisher.publish(OrderEvent.builder()
+                    .orderId(order.getId().toString())
+                    .listingId(listing.getId().toString())
+                    .buyerId(buyerId)
+                    .buyerPhone(request.getBuyerPhone())
+                    .buyerEmail(buyerEmail)
+                    .listingTitle(listing.getTitle())
+                    .farmerName(listing.getFarmerName())
+                    .farmerEmail(listing.getFarmerName())
+                    .quantity(request.getQuantity())
+                    .totalAmount(total)
+                    .status("ORDER_PLACED")
+                    .timestamp(LocalDateTime.now())
+                    .build());
         }
-
-        boolean valid = smsOtpService.verifyPaymentOtp(
-                request.getOrderId(), request.getOtp());
-
-        if (!valid) {
-            throw new AgriConnectException(
-                    "Invalid or expired payment code", HttpStatus.UNAUTHORIZED);
-        }
-
-        order.setStatus(OrderStatus.CONFIRMED);
-        order = orderRepository.save(order);
-
-        // Reduce listing quantity
-        Listing listing = listingRepository.findById(order.getListingId())
-                .orElseThrow();
-        listing.setQuantityAvailable(
-                listing.getQuantityAvailable() - order.getQuantity());
-        if (listing.getQuantityAvailable() <= 0) {
-            listing.setStatus(ListingStatus.SOLD_OUT);
-        }
-        listingRepository.save(listing);
-
-        // Notify other services via Kafka
-        orderEventPublisher.publish(OrderEvent.builder()
-                .orderId(order.getId().toString())
-                .listingId(order.getListingId().toString())
-                .buyerId(order.getBuyerId())
-                .buyerPhone(order.getBuyerPhone())
-                .buyerEmail(order.getBuyerEmail())
-                .totalAmount(order.getTotalAmount())
-                .status("ORDER_CONFIRMED")
-                .timestamp(LocalDateTime.now())
-                .build());
 
         return order;
     }
