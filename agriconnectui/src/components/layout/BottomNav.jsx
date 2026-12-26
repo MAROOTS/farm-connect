@@ -1,13 +1,13 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import {
   HomeIcon, ShoppingCartIcon, GlobeAltIcon,
-  ClipboardDocumentListIcon, CloudIcon,
+  ClipboardDocumentListIcon, CloudIcon, ChartBarIcon,
 } from '@heroicons/react/24/outline'
 import {
   HomeIcon as HomeSolid, ShoppingCartIcon as ShoppingCartSolid,
   GlobeAltIcon as GlobeAltSolid,
   ClipboardDocumentListIcon as ClipboardSolid,
-  CloudIcon as CloudSolid,
+  CloudIcon as CloudSolid, ChartBarIcon as ChartBarSolid,
 } from '@heroicons/react/24/solid'
 import clsx from 'clsx'
 
@@ -22,6 +22,8 @@ const items = [
     icon: CloudIcon, active: CloudSolid },
   { to: '/app/orders',      label: 'Orders',
     icon: ClipboardDocumentListIcon, active: ClipboardSolid },
+  { to: '/app/prices',      label: 'Prices',
+    icon: ChartBarIcon, active: ChartBarSolid },
 ]
 
 export default function BottomNav() {

@@ -28,6 +28,9 @@ public class MediaService {
     @Value("${minio.endpoint}")
     private String minioEndpoint;
 
+    @Value("${minio.public-url:${minio.endpoint}}")
+    private String minioPublicUrl;
+
     private static final List<String> ALLOWED_TYPES = List.of(
             "image/jpeg", "image/png", "image/webp", "image/jpg"
     );
@@ -50,7 +53,7 @@ public class MediaService {
             s3Client.putObject(putRequest,
                     RequestBody.fromBytes(file.getBytes()));
 
-            String imageUrl = minioEndpoint + "/" + bucketName + "/" + objectKey;
+            String imageUrl = minioPublicUrl + "/" + bucketName + "/" + objectKey;
             log.info("Image uploaded successfully: {}", imageUrl);
             return imageUrl;
 
@@ -64,7 +67,7 @@ public class MediaService {
     public void deleteImage(String imageUrl) {
         try {
             String objectKey = imageUrl
-                    .replace(minioEndpoint + "/" + bucketName + "/", "");
+                    .replace(minioPublicUrl + "/" + bucketName + "/", "");
 
             s3Client.deleteObject(DeleteObjectRequest.builder()
                     .bucket(bucketName)

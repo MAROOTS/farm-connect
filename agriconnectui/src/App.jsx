@@ -13,6 +13,7 @@ import AdvisoryPage from "./pages/AdvisoryPage";
 import OrdersPage from "./pages/OrdersPage";
 import AdminPage from "./pages/AdminPage";
 import FarmerProfilePage from "./pages/FarmerProfilePage.jsx";
+import PriceTrackingPage from "./pages/PriceTrackingPage.jsx";
 
 function PrivateRoute({ children }) {
   const token = useAuthStore((s) => s.token);
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="farm" element={<FarmPage />} />
           <Route path="advisory" element={<AdvisoryPage />} />
           <Route path="orders" element={<OrdersPage />} />
+          <Route path="prices" element={<PriceTrackingPage />} />
           <Route path="admin" element={<AdminPage />} />
             <Route path="farmer/:farmerId" element={<FarmerProfilePage />} />
         </Route>

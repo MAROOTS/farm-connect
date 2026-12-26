@@ -10,7 +10,7 @@ spring:
 
   data:
     redis:
-      host: localhost
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: 6379
 
   cloud:
@@ -18,7 +18,7 @@ spring:
       routes:
 
         - id: user-auth-service
-          uri: http://localhost:8081
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
           predicates:
             - Path=/api/auth/**
           filters:
@@ -28,45 +28,45 @@ spring:
                 redis-rate-limiter.burstCapacity: 20
 
         - id: marketplace-featured-public
-          uri: http://localhost:8082
+          uri: ${MARKETPLACE_SERVICE_URL:http://localhost:8082}
           predicates:
               - Path=/api/marketplace/listings/featured
 
         - id: mpesa-callback
-          uri: http://localhost:8082
+          uri: ${MARKETPLACE_SERVICE_URL:http://localhost:8082}
           predicates:
             - Path=/api/marketplace/mpesa/callback
 
         - id: marketplace-service
-          uri: http://localhost:8082
+          uri: ${MARKETPLACE_SERVICE_URL:http://localhost:8082}
           predicates:
             - Path=/api/marketplace/**
           filters:
             - name: AuthFilter
 
         - id: farm-management-service
-          uri: http://localhost:8083
+          uri: ${FARM_SERVICE_URL:http://localhost:8083}
           predicates:
             - Path=/api/farms/**
           filters:
             - name: AuthFilter
 
         - id: advisory-service
-          uri: http://localhost:8084
+          uri: ${ADVISORY_SERVICE_URL:http://localhost:8084}
           predicates:
             - Path=/api/advisory/**
           filters:
             - name: AuthFilter
 
         - id: media-service
-          uri: http://localhost:8085
+          uri: ${MEDIA_SERVICE_URL:http://localhost:8085}
           predicates:
             - Path=/api/media/**
           filters:
             - name: AuthFilter
 
         - id: admin-users
-          uri: http://localhost:8081
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
           predicates:
               - Path=/api/admin/**
           filters:
@@ -77,6 +77,7 @@ spring:
           '[/**]':
             allowedOrigins:
               - "http://localhost:5173"
+              - "http://localhost:5174"
             allowedMethods:
               - GET
               - POST

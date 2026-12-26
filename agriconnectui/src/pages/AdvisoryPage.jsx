@@ -50,7 +50,7 @@ function AlertBadge({ level }) {
   );
 }
 
-function WeatherStat({ label, value, unit, icon }) {
+function WeatherStat({ label, value, unit }) {
   return (
     <div className="bg-[#f8f7f4] rounded-[10px] p-4">
       <p className="text-[11px] text-gray-400 mb-2">{label}</p>
@@ -120,7 +120,8 @@ export default function AdvisoryPage() {
   }
 
   useEffect(() => {
-    fetchAdvisory("Nairobi");
+    const timeoutId = setTimeout(() => fetchAdvisory("Nairobi"), 0);
+    return () => clearTimeout(timeoutId);
   }, []);
 
   function handleSearch(e) {

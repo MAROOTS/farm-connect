@@ -15,7 +15,6 @@ import {
 } from "@heroicons/react/24/outline";
 import { farmApi } from "../api/farm";
 import { mediaApi } from "../api/media";
-import { useAuthStore } from "../store/authStore";
 import toast from "react-hot-toast";
 import clsx from "clsx";
 
@@ -28,7 +27,6 @@ const CROP_STATUSES = [
   "FAILED",
 ];
 const TASK_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "URGENT"];
-const TASK_STATUSES = ["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"];
 
 function Badge({ value, type = "crop" }) {
   const cropMap = {
@@ -717,7 +715,6 @@ function AddTaskModal({ farmId, onClose, onAdded }) {
 
 // ── Main FarmPage ─────────────────────────────────────────────
 export default function FarmPage() {
-  const user = useAuthStore((s) => s.user);
   const [farm, setFarm] = useState(null);
   const [crops, setCrops] = useState([]);
   const [tasks, setTasks] = useState([]);
