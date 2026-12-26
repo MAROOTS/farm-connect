@@ -11,6 +11,8 @@ export const marketplaceApi = {
   placeOrder: (data) => api.post("/marketplace/orders", data),
 
   getMyOrders: () => api.get("/marketplace/orders/my"),
+  getRecentPrices: (params) => api.get("/marketplace/prices", { params }),
+  recordPrice: (data) => api.post("/marketplace/prices", data),
   
   submitReview: (orderId, rating) =>
     api.post("/marketplace/reviews", { orderId, rating }),

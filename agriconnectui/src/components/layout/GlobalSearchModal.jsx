@@ -37,8 +37,11 @@ export default function GlobalSearchModal({ isOpen, onClose }) {
     // Autofocus input + reset query when opened
     useEffect(() => {
         if (isOpen) {
-            setQuery("");
-            setTimeout(() => inputRef.current?.focus(), 50);
+            const timeoutId = setTimeout(() => {
+                setQuery("");
+                inputRef.current?.focus();
+            }, 0);
+            return () => clearTimeout(timeoutId);
         }
     }, [isOpen]);
 

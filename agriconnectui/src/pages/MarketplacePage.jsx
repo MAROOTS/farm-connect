@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   MagnifyingGlassIcon,
   PlusIcon,
@@ -741,7 +741,7 @@ export default function MarketplacePage() {
     if (listings.length > 0) loadRatings();
   }, [listings]);
 
-  async function loadListings() {
+  const loadListings = useCallback(async () => {
     try {
       const [allRes, myRes] = await Promise.allSettled([
         marketplaceApi.getListings(category !== "All" ? category : undefined),
@@ -754,11 +754,11 @@ export default function MarketplacePage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [category]);
 
   useEffect(() => {
     loadListings();
-  }, [category]);
+  }, [loadListings]);
 
   const filtered = listings.filter(
     (l) =>

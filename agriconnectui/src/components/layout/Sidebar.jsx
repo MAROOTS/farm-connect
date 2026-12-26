@@ -7,6 +7,7 @@ import {
   CloudIcon,
   ArrowRightOnRectangleIcon,
   ShieldCheckIcon,
+  ChartBarIcon,
 } from "@heroicons/react/24/outline";
 import { useAuthStore } from "../../store/authStore";
 import clsx from "clsx";
@@ -17,6 +18,7 @@ const nav = [
   { label: "My farm", to: "/app/farm", icon: GlobeAltIcon },
   { label: "Advisory", to: "/app/advisory", icon: CloudIcon },
   { label: "Orders", to: "/app/orders", icon: ClipboardDocumentListIcon },
+  { label: "Produce prices", to: "/app/prices", icon: ChartBarIcon },
 ];
 
 export default function Sidebar() {

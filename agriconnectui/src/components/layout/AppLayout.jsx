@@ -11,6 +11,7 @@ const titles = {
     '/app/farm':        'My farm',
     '/app/advisory':    'Advisory',
     '/app/orders':      'Orders',
+    '/app/prices':      'Produce prices',
     '/app/admin':       'Admin panel',
 }
 

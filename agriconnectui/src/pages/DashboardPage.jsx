@@ -4,7 +4,6 @@ import {
   GlobeAltIcon,
   CloudIcon,
   ClipboardDocumentListIcon,
-  ArrowTrendingUpIcon,
   ExclamationTriangleIcon,
   PlusIcon,
   ArrowRightIcon,

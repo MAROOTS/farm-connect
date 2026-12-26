@@ -6,6 +6,7 @@ import com.agriconnect.marketplace.dto.*;
 import com.agriconnect.marketplace.entity.*;
 import com.agriconnect.marketplace.repository.ListingRepository;
 import com.agriconnect.marketplace.repository.OrderRepository;
+import com.agriconnect.marketplace.service.MarketPriceService;
 import com.agriconnect.marketplace.service.MarketplaceService;
 import com.agriconnect.common.dto.ApiResponse;
 import jakarta.validation.Valid;
@@ -25,6 +26,25 @@ public class MarketplaceController {
     private final MarketplaceService marketplaceService;
     private final ListingRepository listingRepository;
     private final OrderRepository orderRepository;
+    private final MarketPriceService marketPriceService;
+
+    @GetMapping("/prices")
+    public ResponseEntity<ApiResponse<List<MarketPrice>>> searchPrices(
+            @RequestParam(required = false) String crop,
+            @RequestParam(required = false) String location,
+            @RequestParam(defaultValue = "30") int days) {
+        return ResponseEntity.ok(ApiResponse.success("Recent market prices",
+                marketPriceService.search(crop, location, days)));
+    }
+
+    @PostMapping("/prices")
+    public ResponseEntity<ApiResponse<MarketPrice>> recordPrice(
+            @Valid @RequestBody MarketPriceRequest request,
+            @RequestHeader("X-User-Id") String userId) {
+        MarketPrice price = marketPriceService.record(request, userId);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Price observation recorded", price));
+    }
 
     @PostMapping("/listings")
     public ResponseEntity<ApiResponse<Listing>> createListing(

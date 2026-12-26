@@ -914,7 +914,7 @@ function AnalyticsModal({ onClose }) {
           confirmedOrders: orders.filter((o) => o.status === "CONFIRMED")
             .length,
         });
-      } catch (e) {
+      } catch {
         toast.error("Failed to load analytics");
       } finally {
         setLoading(false);
@@ -922,15 +922,6 @@ function AnalyticsModal({ onClose }) {
     }
     load();
   }, []);
-
-  const COLORS = [
-    "#1a3d2b",
-    "#3b82f6",
-    "#f59e0b",
-    "#8b5cf6",
-    "#ef4444",
-    "#10b981",
-  ];
 
   return (
     <ModalShell title="Platform Analytics" onClose={onClose}>

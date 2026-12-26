@@ -67,7 +67,7 @@ Empower farmers with technology by providing:
 
 ### 🎬 Media Management
 - Image and file uploads
-- MinIO S3-compatible storage
+- RustFS S3-compatible storage
 - Media streaming and retrieval
 
 ### 🔔 Notifications
@@ -144,7 +144,7 @@ Farm Connect uses a **microservices architecture** with the following components
 - **PostgreSQL 16**: Relational database for auth & marketplace
 - **MongoDB 7.0**: NoSQL database for farm operations
 - **Redis 7.2**: Cache and session store
-- **MinIO**: S3-compatible object storage
+- **RustFS**: S3-compatible object storage
 
 ### Infrastructure & APIs
 - **Containerization**: Docker & Docker Compose
@@ -154,7 +154,7 @@ Farm Connect uses a **microservices architecture** with the following components
   - Gmail API (Email)
   - Africa's Talking API (SMS)
 - **Weather**: OpenWeather API
-- **File Storage**: MinIO
+- **File Storage**: RustFS
 
 ---
 
@@ -204,9 +204,8 @@ farm-connect/
 
 Before you begin, ensure you have the following installed:
 
-- **Java 21+** - [Download](https://www.oracle.com/java/technologies/downloads/#java21)
-- **Node.js 18+** - [Download](https://nodejs.org/)
-- **Maven 3.8+** - [Download](https://maven.apache.org/download.cgi)
+- **Java 21+** and **Maven 3.8+** are needed only for running services outside Docker.
+- **Node.js 20.19+ or 22.12+** is needed only for running the frontend outside Docker.
 - **Docker & Docker Compose** - [Download](https://www.docker.com/products/docker-desktop)
 - **Git** - [Download](https://git-scm.com/)
 
@@ -239,34 +238,39 @@ nano .env  # or use your preferred editor
 
 See [Environment Configuration](#environment-configuration) for detailed setup.
 
-### 3. Start Infrastructure Services
+### 3. Start the Full Project with Docker Compose
 
 ```bash
-# Start all Docker services (PostgreSQL, MongoDB, Redis, Kafka, MinIO)
-docker-compose -f docker-compose.dev.yml up -d
-
-# Verify services are running
-docker-compose -f docker-compose.dev.yml ps
+# Build and start the frontend, API gateway, all backend services,
+# PostgreSQL, MongoDB, Redis, Kafka, and RustFS object storage
+docker compose -f docker-compose.dev.yml up --build
 ```
+
+Open the app at `http://localhost:5173`. The API gateway is at
+`http://localhost:8080`; RustFS's console is at `http://localhost:9001`.
+The local Compose defaults are for development only. Copy `.env.example` to
+`.env` and set real API credentials for M-Pesa, weather, email, or SMS when
+you want to use those integrations. For M-Pesa callbacks, set
+`MPESA_CALLBACK_URL` to a public HTTPS URL that forwards to local port 8080.
+
+Useful commands:
+
+```bash
+docker compose -f docker-compose.dev.yml ps
+docker compose -f docker-compose.dev.yml logs -f api-gateway
+docker compose -f docker-compose.dev.yml down
+```
+
+`docker compose ... down -v` also deletes the local database and file-storage
+volumes.
+
+To run services directly on your machine instead, continue with the manual
+steps below.
 
 ### 4. Build Backend Services
 
 ```bash
-# Build all Java modules
 mvn clean install -DskipTests
-
-# Or with tests
-mvn clean install
-```
-
-### 5. Start All Services
-
-```bash
-# Make script executable
-chmod +x start-all.sh
-
-# Run all services
-./start-all.sh
 ```
 
 **Or manually start each service:**
@@ -351,7 +355,7 @@ MAIL_PASSWORD=your_16_char_app_password
 # SMS Service (Africa's Talking)
 AT_API_KEY=your_africastalking_sandbox_key
 
-# File Storage (MinIO)
+# File Storage (RustFS; MINIO_* names are retained for media-service compatibility)
 MINIO_ACCESS_KEY=agriconnect
 MINIO_SECRET_KEY=agriconnect123
 
@@ -458,7 +462,7 @@ Authorization: Bearer <your_jwt_token>
 
 ### 6. **Media Service** (Port: 8085)
 - File upload/download
-- MinIO integration
+- RustFS S3-compatible storage
 - Media validation
 - Storage management
 

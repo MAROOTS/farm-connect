@@ -6,6 +6,7 @@ import {
   StarIcon,
 } from "@heroicons/react/24/outline";
 import { marketplaceApi } from "../api/marketplace";
+import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import StarRating from "../components/ui/StarRating";
